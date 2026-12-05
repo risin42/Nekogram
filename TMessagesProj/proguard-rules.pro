@@ -7,9 +7,19 @@
 -keep @androidx.annotation.Keep class * { *; }
 -keepclasseswithmembers class * { @androidx.annotation.Keep *; }
 
--keep class org.webrtc.* { *; }
--keep class org.webrtc.audio.* { *; }
--keep class org.webrtc.voiceengine.* { *; }
+# R8 removes the constructor call of an unused library object but keeps its new-instance.
+# ART registers the finalizer at allocation, so such a Path is finalized with mNativePath == 0,
+# and on Android 6-7.1 the native Path finalizer dereferences it (SIGSEGV in FinalizerDaemon).
+# Calls to kept constructors are never dropped, and kept Path fields keep their constructed values.
+-keepclassmembers class * extends android.graphics.Path {
+    <init>(...);
+}
+-keepclassmembers,allowobfuscation class * {
+    android.graphics.Path *;
+    android.graphics.Path[] *;
+}
+
+# org.webrtc and org.jni_zero: TMessagesProj_Modules/webrtc/consumer-rules.pro
 # org.telegram.messenger: only the names that native code and reflection resolve at runtime.
 # Before changing these rules see TMessagesProj/proguard-checklist.md and run Tools/r8_keep_check.py.
 # Static JNI exports Java_org_telegram_messenger_<Class>_<method> (Utilities, Intro, MediaController, MrzRecognizer).
@@ -29,7 +39,6 @@
     <init>();
 }
 -keep class org.telegram.messenger.voip.* { *; }
--keep class org.telegram.messenger.AnimatedFileDrawableStream { <methods>; }
 -keep class org.telegram.SQLite.SQLiteException { <methods>; }
 -keep class org.telegram.tgnet.ConnectionsManager { <methods>; }
 -keep class org.telegram.tgnet.NativeByteBuffer { *; }
@@ -56,6 +65,8 @@
 -keep class org.telegram.utils.twidget.WidgetSandboxBackend { *; }
 # The isolated engine process's backend (WidgetEngineService): the same JNI callbacks.
 -keep class org.telegram.utils.twidget.WidgetEngineBackend { *; }
+# The app zygote instantiates it by the name in the manifest (android:zygotePreloadName).
+-keep class org.telegram.utils.twidget.WidgetEnginePreload { *; }
 
 # Huawei Services
 -keep class com.huawei.hianalytics.**{ *; }

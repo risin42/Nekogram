@@ -122,13 +122,13 @@ public class NekoChatSettingsActivity extends BaseNekoSettingsActivity {
         items.add(TextSettingsCellFactory.of(maxRecentStickersRow, LocaleController.getString(R.string.MaxRecentStickers), String.valueOf(NekoConfig.maxRecentStickers)).slug("maxRecentStickers"));
         items.add(UItem.asShadow(null));
 
-        items.add(UItem.asHeader(LocaleController.getString(R.string.PremiumPreviewVoiceToText)));
+        items.add(UItem.asHeader(LocaleController.getString(R.string.SpeechToTextTranscriptionHeader)));
         items.add(TextSettingsCellFactory.of(transcribeProviderRow, LocaleController.getString(R.string.TranscribeProviderShort), switch (NekoConfig.transcribeProvider) {
             case NekoConfig.TRANSCRIBE_AUTO ->
                     LocaleController.getString(R.string.TranscribeProviderAuto);
             case NekoConfig.TRANSCRIBE_WORKERSAI ->
                     LocaleController.getString(R.string.TranscribeProviderWorkersAI);
-            default -> LocaleController.getString(R.string.TelegramPremium);
+            default -> "Telegram";
         }).slug("transcribeProvider"));
         items.add(TextSettingsCellFactory.of(cfCredentialsRow, LocaleController.getString(R.string.CloudflareCredentials), "").slug("cfCredentials"));
         items.add(UItem.asShadow(LocaleController.formatString(R.string.TranscribeProviderDesc, LocaleController.getString(R.string.TranscribeProviderWorkersAI))));
@@ -154,7 +154,8 @@ public class NekoChatSettingsActivity extends BaseNekoSettingsActivity {
         items.add(TextSettingsCellFactory.of(cameraInVideoMessagesRow, LocaleController.getString(R.string.CameraInVideoMessages), switch (NekoConfig.cameraInVideoMessages) {
             case NekoConfig.CAMERA_ASK -> LocaleController.getString(R.string.AskCamera);
             case NekoConfig.CAMERA_REAR -> LocaleController.getString(R.string.RearCamera);
-            default -> LocaleController.getString(R.string.FrontCamera);
+            case NekoConfig.CAMERA_FRONT -> LocaleController.getString(R.string.FrontCamera);
+            default -> LocaleController.getString(R.string.LastUsedCamera);
         }).slug("cameraInVideoMessages"));
         items.add(UItem.asShadow(null));
 
@@ -190,6 +191,8 @@ public class NekoChatSettingsActivity extends BaseNekoSettingsActivity {
         } else if (id == cameraInVideoMessagesRow) {
             ArrayList<String> arrayList = new ArrayList<>();
             ArrayList<Integer> types = new ArrayList<>();
+            arrayList.add(LocaleController.getString(R.string.LastUsedCamera));
+            types.add(NekoConfig.CAMERA_LAST);
             arrayList.add(LocaleController.getString(R.string.AskCamera));
             types.add(NekoConfig.CAMERA_ASK);
             arrayList.add(LocaleController.getString(R.string.RearCamera));
@@ -428,7 +431,7 @@ public class NekoChatSettingsActivity extends BaseNekoSettingsActivity {
             ArrayList<Integer> types = new ArrayList<>();
             arrayList.add(LocaleController.getString(R.string.TranscribeProviderAuto));
             types.add(NekoConfig.TRANSCRIBE_AUTO);
-            arrayList.add(LocaleController.getString(R.string.TelegramPremium));
+            arrayList.add("Telegram");
             types.add(NekoConfig.TRANSCRIBE_PREMIUM);
             arrayList.add(LocaleController.getString(R.string.TranscribeProviderWorkersAI));
             types.add(NekoConfig.TRANSCRIBE_WORKERSAI);
